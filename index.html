@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel FATEC 2027/1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0E1526;
+    --bg-alt: #0A0F1D;
+    --panel: #161F35;
+    --panel-2: #1D2743;
+    --line: #2A3554;
+    --text: #E9EDF7;
+    --text-dim: #8C96B4;
+    --text-faint: #5A6486;
+    --amber: #FFB238;
+    --amber-dim: #7A5C22;
+    --green: #4ADE80;
+    --red: #FB7185;
+    --blue: #60A5FA;
+    --radius: 14px;
+    --mono: 'IBM Plex Mono', monospace;
+    --display: 'Space Grotesk', sans-serif;
+    --body: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% -10%, #1b2440 0%, transparent 45%),
+      radial-gradient(circle at 100% 0%, #17203a 0%, transparent 40%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  ::selection{background:var(--amber); color:#1a1200;}
+
+  /* ---------- layout shell ---------- */
+  #app{max-width:1180px; margin:0 auto; padding:20px 20px 80px;}
+
+  header.top{
+    display:flex; flex-wrap:wrap; gap:18px 28px;
+    align-items:flex-end; justify-content:space-between;
+    padding:22px 4px 20px; border-bottom:1px solid var(--line); margin-bottom:22px;
+  }
+  .brand{display:flex; flex-direction:column; gap:6px;}
+  .brand .eyebrow{
+    font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--amber);
+  }
+  .brand h1{
+    font-family:var(--display); font-weight:700; font-size:clamp(24px,3.4vw,34px);
+    margin:0; letter-spacing:-0.01em;
+  }
+  .brand p{margin:0; color:var(--text-dim); font-size:14px;}
+
+  .countdown{
+    display:flex; align-items:center; gap:16px;
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px 20px;
+  }
+  .countdown .num{
+    font-family:var(--mono); font-weight:600; font-size:40px; line-height:1;
+    color:var(--amber); letter-spacing:-0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .countdown .label{display:flex; flex-direction:column; gap:2px;}
+  .countdown .label .top-l{font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--text-faint);}
+  .countdown .label .bot-l{font-size:13px; color:var(--text-dim);}
+  .countdown input[type=date]{
+    background:var(--bg-alt); border:1px solid var(--line); color:var(--text-dim);
+    border-radius:8px; padding:5px 8px; font-family:var(--mono); font-size:11px; margin-top:6px;
+  }
+
+  /* progress rail = "match clock" signature element */
+  .matchbar{
+    margin: 0 4px 26px; padding: 18px 20px 16px;
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  }
+  .matchbar .mb-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; flex-wrap:wrap; gap:6px;}
+  .matchbar .mb-head h2{font-family:var(--display); font-size:14px; text-transform:uppercase; letter-spacing:.08em; margin:0; color:var(--text-dim);}
+  .matchbar .mb-head .pct{font-family:var(--mono); color:var(--amber); font-size:14px;}
+  .track{position:relative; height:34px; background:var(--bg-alt); border-radius:8px; overflow:hidden; border:1px solid var(--line);}
+  .track .fill{position:absolute; inset:0; width:0%; background:linear-gradient(90deg,#7a5c22,var(--amber)); transition:width .4s ease;}
+  .track .now-marker{position:absolute; top:-6px; bottom:-6px; width:2px; background:var(--text); box-shadow:0 0 0 3px rgba(255,178,56,.25);}
+  .phases{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px;}
+  .phase-chip{
+    border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:11.5px; color:var(--text-dim);
+  }
+  .phase-chip b{display:block; color:var(--text); font-family:var(--display); font-size:12.5px; margin-bottom:2px;}
+  .phase-chip.active{border-color:var(--amber); background:rgba(255,178,56,.07); color:var(--text);}
+
+  /* ---------- tabs ---------- */
+  nav.tabs{
+    display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:22px;
+    border-bottom:1px solid var(--line);
+  }
+  nav.tabs button{
+    font-family:var(--body); font-weight:600; font-size:13.5px; white-space:nowrap;
+    background:transparent; border:none; color:var(--text-faint);
+    padding:10px 14px; cursor:pointer; position:relative; border-radius:8px 8px 0 0;
+  }
+  nav.tabs button:hover{color:var(--text-dim);}
+  nav.tabs button.active{color:var(--text);}
+  nav.tabs button.active::after{
+    content:''; position:absolute; left:10px; right:10px; bottom:-1px; height:2px; background:var(--amber);
+    border-radius:2px;
+  }
+
+  section.view{display:none;}
+  section.view.active{display:block; animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+  h3.section-title{
+    font-family:var(--display); font-size:19px; margin:0 0 4px; letter-spacing:-0.01em;
+  }
+  p.section-sub{color:var(--text-dim); font-size:13.5px; margin:0 0 20px; max-width:640px;}
+
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px;
+  }
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  @media(max-width:760px){ .grid2,.grid3{grid-template-columns:1fr;} }
+
+  /* ---------- dashboard stat cards ---------- */
+  .stat{padding:16px 18px;}
+  .stat .stat-label{font-size:11.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-faint); margin-bottom:8px;}
+  .stat .stat-value{font-family:var(--mono); font-size:28px; color:var(--text); font-weight:600;}
+  .stat .stat-note{font-size:12.5px; color:var(--text-dim); margin-top:4px;}
+
+  /* ---------- calendar ---------- */
+  .cal-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .cal-nav button{
+    background:var(--panel-2); border:1px solid var(--line); color:var(--text); border-radius:8px;
+    padding:7px 12px; cursor:pointer; font-size:13px;
+  }
+  .cal-nav .cal-title{font-family:var(--display); font-size:17px;}
+  .cal-legend{display:flex; gap:14px; font-size:12px; color:var(--text-dim); margin-bottom:14px; flex-wrap:wrap;}
+  .cal-legend span{display:inline-flex; align-items:center; gap:6px;}
+  .dot{width:9px; height:9px; border-radius:50%; display:inline-block;}
+  .grid-cal{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+  .cal-dow{font-size:11px; text-align:center; color:var(--text-faint); padding-bottom:4px;}
+  .cal-cell{
+    aspect-ratio:1/0.85; border:1px solid var(--line); border-radius:8px; padding:6px;
+    display:flex; flex-direction:column; justify-content:space-between; cursor:pointer;
+    background:var(--bg-alt); transition:border-color .15s;
+  }
+  .cal-cell:hover{border-color:var(--text-faint);}
+  .cal-cell.empty{visibility:hidden;}
+  .cal-cell .d-num{font-family:var(--mono); font-size:12px; color:var(--text-dim);}
+  .cal-cell.done{background:rgba(74,222,128,.09); border-color:rgba(74,222,128,.4);}
+  .cal-cell.done .d-num{color:var(--green);}
+  .cal-cell .check{font-size:14px; align-self:flex-end;}
+  .cal-cell.today{box-shadow:0 0 0 2px var(--amber) inset;}
+
+  /* ---------- weekly checklist ---------- */
+  .week-item{
+    display:flex; align-items:flex-start; gap:12px; padding:12px 4px; border-bottom:1px solid var(--line);
+  }
+  .week-item:last-child{border-bottom:none;}
+  .week-item input[type=checkbox]{
+    width:19px; height:19px; margin-top:2px; accent-color:var(--amber); cursor:pointer;
+  }
+  .week-item .wi-day{font-family:var(--mono); font-size:11px; color:var(--amber); text-transform:uppercase; letter-spacing:.06em; width:52px; flex-shrink:0; padding-top:1px;}
+  .week-item .wi-text b{display:block; font-size:14px;}
+  .week-item .wi-text span{font-size:12.5px; color:var(--text-dim);}
+  .week-item.checked .wi-text b{color:var(--text-dim); text-decoration:line-through; text-decoration-color:var(--text-faint);}
+
+  /* ---------- disciplinas accordion ---------- */
+  .disc{border:1px solid var(--line); border-radius:12px; margin-bottom:10px; overflow:hidden; background:var(--bg-alt);}
+  .disc-head{
+    display:flex; justify-content:space-between; align-items:center; padding:13px 16px; cursor:pointer;
+  }
+  .disc-head h4{margin:0; font-family:var(--display); font-size:15px;}
+  .disc-head .pill{
+    font-family:var(--mono); font-size:11px; color:var(--text-dim); background:var(--panel-2);
+    border:1px solid var(--line); padding:3px 8px; border-radius:20px;
+  }
+  .disc-body{max-height:0; overflow:hidden; transition:max-height .3s ease;}
+  .disc.open .disc-body{max-height:600px;}
+  .disc-body ul{margin:0; padding:4px 16px 16px 16px; list-style:none;}
+  .disc-body li{
+    font-size:13.5px; padding:6px 0; border-top:1px solid var(--line); display:flex; gap:10px;
+  }
+  .disc-body li:first-child{border-top:none;}
+  .stars{font-size:11px; color:var(--amber); font-family:var(--mono); flex-shrink:0; width:70px;}
+
+  /* ---------- forms ---------- */
+  .form-row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .form-row .field{display:flex; flex-direction:column; gap:5px; flex:1; min-width:120px;}
+  .field label{font-size:11.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.05em;}
+  input[type=text], input[type=number], input[type=date], select, textarea{
+    background:var(--bg-alt); border:1px solid var(--line); color:var(--text);
+    border-radius:8px; padding:9px 11px; font-family:var(--body); font-size:13.5px;
+  }
+  textarea{resize:vertical; min-height:56px; font-family:var(--body);}
+  input:focus, select:focus, textarea:focus{outline:2px solid var(--amber); outline-offset:1px;}
+  .btn{
+    background:var(--amber); color:#231703; border:none; border-radius:8px; padding:10px 16px;
+    font-weight:700; font-size:13px; cursor:pointer; font-family:var(--body);
+  }
+  .btn:hover{filter:brightness(1.07);}
+  .btn.ghost{background:transparent; border:1px solid var(--line); color:var(--text-dim); font-weight:600;}
+  .btn.small{padding:5px 10px; font-size:12px;}
+  .btn.danger{background:transparent; border:1px solid var(--red); color:var(--red);}
+
+  table{width:100%; border-collapse:collapse; margin-top:6px;}
+  th{
+    text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-faint);
+    padding:8px 10px; border-bottom:1px solid var(--line);
+  }
+  td{padding:9px 10px; font-size:13.5px; border-bottom:1px solid var(--line); color:var(--text);}
+  tr:last-child td{border-bottom:none;}
+  .empty-state{color:var(--text-faint); font-size:13px; padding:16px 4px; text-align:center;}
+
+  /* chart */
+  .chart-wrap{background:var(--bg-alt); border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:16px;}
+
+  .redacao-card{
+    border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:10px; background:var(--bg-alt);
+  }
+  .redacao-card .rc-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;}
+  .redacao-card .rc-top b{font-size:14.5px;}
+  .redacao-card .rc-date{font-family:var(--mono); font-size:11.5px; color:var(--text-faint);}
+  .redacao-card .rc-stars{color:var(--amber); font-size:13px; margin-bottom:6px;}
+  .redacao-card p{margin:0; font-size:13px; color:var(--text-dim);}
+
+  .mat-list{list-style:none; margin:0; padding:0;}
+  .mat-list li{
+    display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); font-size:13.5px;
+  }
+  .mat-list li:last-child{border-bottom:none;}
+
+  /* ---------- flashcards ---------- */
+  .fc-toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; margin-bottom:16px;}
+  .fc-toolbar .fc-filters{display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;}
+  .fc-count{font-family:var(--mono); font-size:12px; color:var(--text-dim);}
+  .fc-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px;}
+  .fc-card{perspective:1000px; height:150px; cursor:pointer;}
+  .fc-card-inner{position:relative; width:100%; height:100%; transition:transform .5s; transform-style:preserve-3d;}
+  .fc-card.flipped .fc-card-inner{transform:rotateY(180deg);}
+  .fc-face{
+    position:absolute; inset:0; backface-visibility:hidden; border-radius:12px; border:1px solid var(--line);
+    padding:14px; display:flex; flex-direction:column; justify-content:space-between; overflow:auto;
+  }
+  .fc-front{background:var(--bg-alt);}
+  .fc-back{background:var(--panel-2); transform:rotateY(180deg); border-color:var(--amber);}
+  .fc-face .fc-tagrow{display:flex; justify-content:space-between; align-items:center;}
+  .fc-face .fc-disc-tag{font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:var(--amber);}
+  .fc-face .fc-body{font-size:13.5px; line-height:1.4; margin-top:6px;}
+  .fc-face .fc-hint{font-size:10.5px; color:var(--text-faint); text-align:right;}
+  .fc-del{background:none; border:none; color:var(--text-faint); cursor:pointer; font-size:14px; line-height:1; padding:0;}
+  .fc-del:hover{color:var(--red);}
+  .fc-empty{color:var(--text-faint); font-size:13px; padding:24px 4px; text-align:center;}
+
+  .study-overlay{
+    position:fixed; inset:0; background:rgba(6,9,17,.88); backdrop-filter:blur(3px);
+    display:flex; align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .study-overlay.hidden{display:none;}
+  .study-box{width:100%; max-width:480px; display:flex; flex-direction:column; align-items:center; gap:18px; position:relative;}
+  .study-progress{font-family:var(--mono); font-size:12px; color:var(--text-dim); letter-spacing:.05em;}
+  .study-card{width:100%; height:260px; perspective:1200px; cursor:pointer;}
+  .study-card-inner{position:relative; width:100%; height:100%; transition:transform .5s; transform-style:preserve-3d;}
+  .study-card.flipped .study-card-inner{transform:rotateY(180deg);}
+  .study-face{
+    position:absolute; inset:0; backface-visibility:hidden; border-radius:16px; border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; text-align:center; padding:26px;
+    font-family:var(--display); font-size:19px; line-height:1.4;
+  }
+  .study-face.front{background:var(--panel-2);}
+  .study-face.back{background:linear-gradient(180deg,var(--panel-2),#20182f); transform:rotateY(180deg); border-color:var(--amber); font-family:var(--body); font-weight:500; font-size:16px;}
+  .study-hint{font-size:11.5px; color:var(--text-faint); position:absolute; bottom:12px; left:0; right:0; font-family:var(--body); font-weight:400;}
+  .study-controls{display:flex; gap:10px; width:100%; justify-content:center; flex-wrap:wrap;}
+  .study-controls .btn.wrong{background:transparent; border:1px solid var(--red); color:var(--red);}
+  .study-controls .btn.right{background:transparent; border:1px solid var(--green); color:var(--green);}
+  .study-close{position:absolute; top:-6px; right:-6px; background:none; border:none; color:var(--text-dim); font-size:22px; cursor:pointer;}
+  .study-done{font-family:var(--display); font-size:22px; text-align:center;}
+
+  .tag{
+    font-family:var(--mono); font-size:10px; padding:2px 7px; border-radius:20px; height:fit-content;
+    text-transform:uppercase; letter-spacing:.05em; flex-shrink:0;
+  }
+  .tag.g{background:rgba(74,222,128,.12); color:var(--green); border:1px solid rgba(74,222,128,.3);}
+  .tag.b{background:rgba(96,165,250,.12); color:var(--blue); border:1px solid rgba(96,165,250,.3);}
+
+  footer.foot{
+    text-align:center; color:var(--text-faint); font-size:12px; margin-top:50px; padding-top:20px; border-top:1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="eyebrow">Vestibular FATEC · DSM / ADS</span>
+      <h1>Painel 2027/1</h1>
+      <p>Seu centro de comando para os próximos meses de preparação.</p>
+    </div>
+    <div class="countdown">
+      <div class="num" id="cd-days">--</div>
+      <div class="label">
+        <span class="top-l">dias até</span>
+        <span class="bot-l" id="cd-datelabel">a prova</span>
+        <input type="date" id="cd-input">
+      </div>
+    </div>
+  </header>
+
+  <div class="matchbar">
+    <div class="mb-head">
+      <h2>Linha do tempo — julho a dezembro/2026</h2>
+      <span class="pct" id="mb-pct">0%</span>
+    </div>
+    <div class="track"><div class="fill" id="mb-fill"></div><div class="now-marker" id="mb-marker" style="left:0%"></div></div>
+    <div class="phases" id="mb-phases"></div>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="painel" class="active">Painel</button>
+    <button data-tab="calendario">Calendário</button>
+    <button data-tab="semana">Cronograma semanal</button>
+    <button data-tab="disciplinas">Disciplinas</button>
+    <button data-tab="flashcards">Flashcards</button>
+    <button data-tab="simulados">Simulados</button>
+    <button data-tab="redacao">Redação</button>
+    <button data-tab="erros">Banco de erros</button>
+    <button data-tab="materiais">Materiais</button>
+  </nav>
+
+  <!-- PAINEL -->
+  <section class="view active" id="v-painel">
+    <h3 class="section-title">Visão geral</h3>
+    <p class="section-sub">Um resumo rápido de onde você está agora.</p>
+    <div class="grid3" style="margin-bottom:16px;">
+      <div class="card stat">
+        <div class="stat-label">Último simulado</div>
+        <div class="stat-value" id="p-ultimo">—</div>
+        <div class="stat-note" id="p-ultimo-note">Nenhum registrado ainda</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">Tarefas concluídas esta semana</div>
+        <div class="stat-value" id="p-semana">0/7</div>
+        <div class="stat-note">Cronograma semanal</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">Redações registradas</div>
+        <div class="stat-value" id="p-redacoes">0</div>
+        <div class="stat-note">Meta: 1/semana a partir de set.</div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h4 style="margin-top:0; font-family:var(--display); font-size:15px;">Meta do mês atual</h4>
+        <p class="section-sub" id="p-meta-desc" style="margin-bottom:0;"></p>
+      </div>
+      <div class="card">
+        <h4 style="margin-top:0; font-family:var(--display); font-size:15px;">Prioridade da semana</h4>
+        <p class="section-sub" id="p-prioridade" style="margin-bottom:0;"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALENDARIO -->
+  <section class="view" id="v-calendario">
+    <h3 class="section-title">Calendário de estudos</h3>
+    <p class="section-sub">Clique num dia para marcar que você estudou. As cores de fundo do mês indicam a fase do plano.</p>
+    <div class="card">
+      <div class="cal-nav">
+        <button id="cal-prev">← anterior</button>
+        <div class="cal-title" id="cal-title"></div>
+        <button id="cal-next">próximo →</button>
+      </div>
+      <div class="cal-legend">
+        <span><span class="dot" style="background:#FFB238"></span> Fase 1 — Fundação</span>
+        <span><span class="dot" style="background:#60A5FA"></span> Fase 2 — Construção</span>
+        <span><span class="dot" style="background:#C084FC"></span> Fase 3 — Simulados</span>
+        <span><span class="dot" style="background:#FB7185"></span> Fase 4 — Reta final</span>
+        <span><span class="dot" style="background:#4ADE80"></span> Dia estudado</span>
+      </div>
+      <div class="grid-cal" id="cal-dows"></div>
+      <div class="grid-cal" id="cal-grid" style="margin-top:6px;"></div>
+    </div>
+  </section>
+
+  <!-- SEMANA -->
+  <section class="view" id="v-semana">
+    <h3 class="section-title">Cronograma semanal</h3>
+    <p class="section-sub">Checklist recorrente baseado no plano — reseta automaticamente toda semana. Semana atual: <span id="sem-label" style="font-family:var(--mono); color:var(--amber);"></span></p>
+    <div class="card" id="week-list"></div>
+  </section>
+
+  <!-- DISCIPLINAS -->
+  <section class="view" id="v-disciplinas">
+    <h3 class="section-title">Ranking de conteúdos por disciplina</h3>
+    <p class="section-sub">★★★★★ Essencial · ★★★★ Muito importante · ★★★ Importante · ★★ Pouco importante · ★ Raro</p>
+    <div id="disc-list"></div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section class="view" id="v-flashcards">
+    <h3 class="section-title">Flashcards</h3>
+    <p class="section-sub">Crie seus cartões de pergunta/resposta e revise em modo estudo, com embaralhamento e marcação de acerto/erro.</p>
+
+    <div class="card" style="margin-bottom:18px;">
+      <h4 style="margin-top:0; font-family:var(--display); font-size:15px;">Novo flashcard</h4>
+      <div class="form-row">
+        <div class="field"><label>Disciplina</label>
+          <select id="fc-disc">
+            <option>Matemática</option><option>Português</option><option>Biologia</option><option>Química</option>
+            <option>Física</option><option>História</option><option>Geografia</option><option>Inglês</option><option>Redação</option><option>Outros</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Frente (pergunta)</label><textarea id="fc-frente" placeholder="ex: Qual a fórmula do volume da esfera?"></textarea></div>
+        <div class="field"><label>Verso (resposta)</label><textarea id="fc-verso" placeholder="ex: V = (4/3)·π·r³"></textarea></div>
+      </div>
+      <button class="btn" id="fc-add">Adicionar flashcard</button>
+    </div>
+
+    <div class="fc-toolbar">
+      <div class="fc-filters">
+        <div class="field"><label>Filtrar por disciplina</label>
+          <select id="fc-filter">
+            <option value="">Todas</option>
+            <option>Matemática</option><option>Português</option><option>Biologia</option><option>Química</option>
+            <option>Física</option><option>História</option><option>Geografia</option><option>Inglês</option><option>Redação</option><option>Outros</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px;">
+        <span class="fc-count" id="fc-count">0 cartões</span>
+        <button class="btn" id="fc-study">▶ Modo estudo</button>
+      </div>
+    </div>
+
+    <div class="fc-grid" id="fc-grid"></div>
+    <div class="fc-empty" id="fc-empty" style="display:none;">Nenhum flashcard ainda. Crie o primeiro acima — clique num cartão para virar e ver a resposta.</div>
+  </section>
+
+  <!-- SIMULADOS -->
+  <section class="view" id="v-simulados">
+    <h3 class="section-title">Registro de simulados</h3>
+    <p class="section-sub">Acompanhe sua evolução real ao longo dos meses. Meta final: 52–56 acertos em 60.</p>
+    <div class="card">
+      <div class="form-row">
+        <div class="field"><label>Data</label><input type="date" id="sim-data"></div>
+        <div class="field"><label>Acertos (de 60)</label><input type="number" id="sim-acertos" min="0" max="60" placeholder="ex: 45"></div>
+        <div class="field"><label>Tempo usado (min)</label><input type="number" id="sim-tempo" min="0" max="300" placeholder="ex: 270"></div>
+        <div class="field"><label>Observação</label><input type="text" id="sim-obs" placeholder="ex: cansei em química"></div>
+      </div>
+      <button class="btn" id="sim-add">Adicionar simulado</button>
+      <div class="chart-wrap"><svg id="sim-chart" width="100%" height="220" viewBox="0 0 700 220" preserveAspectRatio="none"></svg></div>
+      <table id="sim-table"><thead><tr><th>Data</th><th>Acertos</th><th>%</th><th>Tempo</th><th>Obs.</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="empty-state" id="sim-empty">Nenhum simulado registrado ainda. Adicione o primeiro acima.</div>
+    </div>
+  </section>
+
+  <!-- REDACAO -->
+  <section class="view" id="v-redacao">
+    <h3 class="section-title">Redação</h3>
+    <p class="section-sub">Registre cada redação treinada e sua autoavaliação.</p>
+    <div class="grid2">
+      <div class="card">
+        <h4 style="margin-top:0; font-family:var(--display); font-size:15px;">Nova redação</h4>
+        <div class="form-row">
+          <div class="field"><label>Data</label><input type="date" id="red-data"></div>
+          <div class="field"><label>Autoavaliação (1–5)</label>
+            <select id="red-nota"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Tema</label><input type="text" id="red-tema" placeholder="ex: IA e desinformação"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Observações</label><textarea id="red-obs" placeholder="pontos fortes, pontos a melhorar..."></textarea></div>
+        </div>
+        <button class="btn" id="red-add">Salvar redação</button>
+      </div>
+      <div class="card">
+        <h4 style="margin-top:0; font-family:var(--display); font-size:15px;">Temas prováveis 2027/1</h4>
+        <ul class="mat-list">
+          <li><span class="tag b">1</span> Tecnologia / IA e impactos sociais</li>
+          <li><span class="tag b">2</span> Sustentabilidade e mudanças climáticas</li>
+          <li><span class="tag b">3</span> Desigualdade racial ou de gênero</li>
+          <li><span class="tag b">4</span> Saúde mental e redes sociais</li>
+          <li><span class="tag b">5</span> Divulgação científica / combate ao negacionismo</li>
+          <li><span class="tag b">6</span> Desigualdade urbana (moradia, mobilidade)</li>
+        </ul>
+      </div>
+    </div>
+    <h4 style="font-family:var(--display); margin:22px 0 10px;">Histórico</h4>
+    <div id="red-list"></div>
+    <div class="empty-state" id="red-empty">Nenhuma redação registrada ainda.</div>
+  </section>
+
+  <!-- ERROS -->
+  <section class="view" id="v-erros">
+    <h3 class="section-title">Banco de erros</h3>
+    <p class="section-sub">Todo erro relevante vale a pena registrar — é o material de revisão mais valioso que você vai ter.</p>
+    <div class="card">
+      <div class="form-row">
+        <div class="field"><label>Disciplina</label>
+          <select id="err-disc">
+            <option>Matemática</option><option>Português</option><option>Biologia</option><option>Química</option>
+            <option>Física</option><option>História</option><option>Geografia</option><option>Inglês</option><option>Redação</option>
+          </select>
+        </div>
+        <div class="field"><label>Assunto</label><input type="text" id="err-assunto" placeholder="ex: geometria espacial"></div>
+        <div class="field"><label>Motivo do erro</label><input type="text" id="err-motivo" placeholder="ex: não sabia a fórmula do volume"></div>
+      </div>
+      <button class="btn" id="err-add">Adicionar erro</button>
+      <table id="err-table"><thead><tr><th>Disciplina</th><th>Assunto</th><th>Motivo</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="empty-state" id="err-empty">Nenhum erro registrado ainda.</div>
+    </div>
+  </section>
+
+  <!-- MATERIAIS -->
+  <section class="view" id="v-materiais">
+    <h3 class="section-title">Materiais recomendados</h3>
+    <p class="section-sub">Priorize sempre as provas oficiais antes de qualquer apostila genérica.</p>
+    <div class="grid2">
+      <div class="card">
+        <h4 style="margin-top:0; font-family:var(--display); font-size:15px;">Bancos de questões</h4>
+        <ul class="mat-list">
+          <li><span class="tag g">grátis</span> vestibular.fatec.sp.gov.br — provas e gabaritos oficiais</li>
+          <li><span class="tag g">grátis</span> Provas 2019–2026 já analisadas neste plano</li>
+          <li><span class="tag b">busca</span> Qconcursos / TeoriaeQuestões filtrando por FATEC</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4 style="margin-top:0; font-family:var(--display); font-size:15px;">Estudo por disciplina</h4>
+        <ul class="mat-list">
+          <li><span class="tag g">grátis</span> Khan Academy — matemática, física, química</li>
+          <li><span class="tag b">app</span> Duolingo — manutenção de vocabulário em inglês</li>
+          <li><span class="tag b">rotina</span> 10 min/dia de notícias para atualidades</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h4 style="margin-top:0; font-family:var(--display); font-size:15px;">Redação</h4>
+      <ul class="mat-list">
+        <li><span class="tag b">rotina</span> Peça correção humana (professor/plataforma) 1x por mês</li>
+        <li><span class="tag b">rotina</span> Monte 2–3 repertórios prontos para cada um dos 6 temas prováveis</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="foot">Painel pessoal de estudos — dados salvos automaticamente neste navegador.</footer>
+</div>
+
+<!-- MODO ESTUDO (overlay) -->
+<div class="study-overlay hidden" id="study-overlay">
+  <div class="study-box">
+    <button class="study-close" id="study-close">×</button>
+    <div class="study-progress" id="study-progress"></div>
+    <div id="study-content"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ---------------- storage helpers ----------------
+  async function sget(key, fallback){
+    try{ const r = await window.storage.get(key,false); return r? JSON.parse(r.value): fallback; }
+    catch(e){ return fallback; }
+  }
+  async function sset(key, value){
+    try{ await window.storage.set(key, JSON.stringify(value), false); }
+    catch(e){ console.error('storage error', e); }
+  }
+
+  // ---------------- tabs ----------------
+  const tabsNav = document.getElementById('tabs');
+  tabsNav.addEventListener('click', e=>{
+    const btn = e.target.closest('button'); if(!btn) return;
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('section.view').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('v-'+btn.dataset.tab).classList.add('active');
+  });
+
+  // ---------------- countdown + matchbar ----------------
+  const DEFAULT_EXAM_DATE = '2027-01-10';
+  const PLAN_START = new Date('2026-07-07');
+  const PLAN_END = new Date('2026-12-31');
+
+  async function initCountdown(){
+    let examDate = await sget('fatec:examdate', DEFAULT_EXAM_DATE);
+    const input = document.getElementById('cd-input');
+    input.value = examDate;
+    render(examDate);
+    input.addEventListener('change', async ()=>{
+      examDate = input.value || DEFAULT_EXAM_DATE;
+      await sset('fatec:examdate', examDate);
+      render(examDate);
+    });
+    function render(dateStr){
+      const target = new Date(dateStr+'T00:00:00');
+      const today = new Date(); today.setHours(0,0,0,0);
+      const days = Math.max(0, Math.ceil((target-today)/86400000));
+      document.getElementById('cd-days').textContent = days;
+      document.getElementById('cd-datelabel').textContent = target.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+    }
+  }
+
+  function renderMatchbar(){
+    const today = new Date();
+    const total = PLAN_END - PLAN_START;
+    const elapsed = Math.min(Math.max(today-PLAN_START,0), total);
+    const pct = Math.round((elapsed/total)*100);
+    document.getElementById('mb-fill').style.width = pct+'%';
+    document.getElementById('mb-marker').style.left = pct+'%';
+    document.getElementById('mb-pct').textContent = pct+'% do período de preparação decorrido';
+
+    const phases = [
+      {name:'Fase 1', sub:'Fundação · Jul–Ago', range:[7,8]},
+      {name:'Fase 2', sub:'Construção · Set–Out', range:[9,10]},
+      {name:'Fase 3', sub:'Simulados · Nov', range:[11,11]},
+      {name:'Fase 4', sub:'Reta final · Dez+', range:[12,12]},
+    ];
+    const curMonth = today.getMonth()+1;
+    const curYear = today.getFullYear();
+    const box = document.getElementById('mb-phases');
+    box.innerHTML='';
+    phases.forEach(p=>{
+      const active = curYear===2026 && curMonth>=p.range[0] && curMonth<=p.range[1];
+      const div = document.createElement('div');
+      div.className = 'phase-chip'+(active?' active':'');
+      div.innerHTML = '<b>'+p.name+'</b>'+p.sub;
+      box.appendChild(div);
+    });
+  }
+
+  // ---------------- painel (dashboard) ----------------
+  async function renderPainel(){
+    const sims = await sget('fatec:simulados', []);
+    if(sims.length){
+      const last = sims[sims.length-1];
+      document.getElementById('p-ultimo').textContent = last.acertos+'/60';
+      document.getElementById('p-ultimo-note').textContent = new Date(last.data+'T00:00:00').toLocaleDateString('pt-BR');
+    }
+    const reds = await sget('fatec:redacoes', []);
+    document.getElementById('p-redacoes').textContent = reds.length;
+
+    const wk = getWeekKey();
+    const weekData = await sget('fatec:semana:'+wk, {});
+    const doneCount = Object.values(weekData).filter(Boolean).length;
+    document.getElementById('p-semana').textContent = doneCount+'/7';
+
+    const month = new Date().getMonth()+1;
+    const metas = {
+      7:'41–44 acertos — diagnóstico e fundação, refazer as 4 provas com calma.',
+      8:'44–47 acertos — consolidar os itens ★★★★★ de cada disciplina.',
+      9:'47–50 acertos — blocos interdisciplinares e leitura de gráficos.',
+      10:'50–52 acertos — simulados cronometrados por disciplina.',
+      11:'52–55 acertos — simulados completos semanais.',
+      12:'55+ acertos — reta final, revisão ativa e controle de tempo.',
+    };
+    document.getElementById('p-meta-desc').textContent = metas[month] || metas[12];
+
+    const priors = {
+      7:'Interpretação de gráficos e tabelas + revisão das 4 provas fornecidas.',
+      8:'Geometria (áreas/volumes) e funções em contexto.',
+      9:'Blocos de texto longo com questões de várias disciplinas.',
+      10:'Simulados por disciplina cronometrados, 2x/semana.',
+      11:'Simulados completos de 5h, gestão de tempo real.',
+      12:'Revisão dos ★★★★★ e repertório de redação.',
+    };
+    document.getElementById('p-prioridade').textContent = priors[month] || priors[12];
+  }
+
+  // ---------------- calendario ----------------
+  let calCursor = new Date(2026,6,1); // julho 2026
+  const monthNames = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const dows = ['D','S','T','Q','Q','S','S'];
+
+  function phaseColor(y,m){ // m is 1-indexed
+    if(y!==2026) return 'transparent';
+    if(m<=8) return 'rgba(255,178,56,.10)';
+    if(m<=10) return 'rgba(96,165,250,.10)';
+    if(m===11) return 'rgba(192,132,252,.10)';
+    return 'rgba(251,113,133,.10)';
+  }
+
+  async function renderCalendar(){
+    const y = calCursor.getFullYear(), m = calCursor.getMonth();
+    document.getElementById('cal-title').textContent = monthNames[m]+' '+y;
+    const dowRow = document.getElementById('cal-dows');
+    dowRow.innerHTML = dows.map(d=>'<div class="cal-dow">'+d+'</div>').join('');
+
+    const first = new Date(y,m,1);
+    const startOffset = first.getDay();
+    const daysInMonth = new Date(y,m+1,0).getDate();
+    const marks = await sget('fatec:calmarks', {});
+
+    const grid = document.getElementById('cal-grid');
+    grid.innerHTML='';
+    grid.style.background = phaseColor(y,m+1);
+    grid.style.borderRadius = '10px';
+    grid.style.padding = '6px';
+
+    for(let i=0;i<startOffset;i++){
+      const e = document.createElement('div'); e.className='cal-cell empty'; grid.appendChild(e);
+    }
+    const todayStr = new Date().toISOString().slice(0,10);
+    for(let d=1; d<=daysInMonth; d++){
+      const dateStr = y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      const cell = document.createElement('div');
+      cell.className = 'cal-cell'+(marks[dateStr]?' done':'')+(dateStr===todayStr?' today':'');
+      cell.innerHTML = '<span class="d-num">'+d+'</span><span class="check">'+(marks[dateStr]?'✓':'')+'</span>';
+      cell.addEventListener('click', async ()=>{
+        const cur = await sget('fatec:calmarks', {});
+        cur[dateStr] = !cur[dateStr];
+        await sset('fatec:calmarks', cur);
+        renderCalendar();
+      });
+      grid.appendChild(cell);
+    }
+  }
+  document.getElementById('cal-prev').addEventListener('click', ()=>{ calCursor.setMonth(calCursor.getMonth()-1); renderCalendar(); });
+  document.getElementById('cal-next').addEventListener('click', ()=>{ calCursor.setMonth(calCursor.getMonth()+1); renderCalendar(); });
+
+  // ---------------- cronograma semanal ----------------
+  function getWeekKey(d){
+    d = d? new Date(d): new Date();
+    d.setHours(0,0,0,0);
+    d.setDate(d.getDate() + 3 - ((d.getDay()+6)%7));
+    const week1 = new Date(d.getFullYear(),0,4);
+    const weekNo = 1 + Math.round(((d-week1)/86400000 - 3 + ((week1.getDay()+6)%7))/7);
+    return d.getFullYear()+'-W'+String(weekNo).padStart(2,'0');
+  }
+
+  const WEEK_PLAN = [
+    {day:'SEG', title:'Matemática / Raciocínio Lógico', sub:'2h — foco em gráficos, geometria, funções'},
+    {day:'TER', title:'Português', sub:'2h — interpretação de texto e gramática aplicada'},
+    {day:'QUA', title:'Biologia ou Química (alternado)', sub:'2h'},
+    {day:'QUI', title:'Física ou História (alternado)', sub:'2h'},
+    {day:'SEX', title:'Geografia + Inglês', sub:'2h'},
+    {day:'SÁB', title:'Simulado parcial ou revisão ativa', sub:'4h — questões erradas e flashcards'},
+    {day:'DOM', title:'Redação + revisão da semana', sub:'3h — banco de erros da semana'},
+  ];
+
+  async function renderWeek(){
+    const wk = getWeekKey();
+    document.getElementById('sem-label').textContent = wk;
+    const data = await sget('fatec:semana:'+wk, {});
+    const box = document.getElementById('week-list');
+    box.innerHTML='';
+    WEEK_PLAN.forEach((item,idx)=>{
+      const row = document.createElement('div');
+      row.className = 'week-item'+(data[idx]?' checked':'');
+      row.innerHTML = '<span class="wi-day">'+item.day+'</span>'+
+        '<input type="checkbox" '+(data[idx]?'checked':'')+' data-idx="'+idx+'">'+
+        '<div class="wi-text"><b>'+item.title+'</b><span>'+item.sub+'</span></div>';
+      box.appendChild(row);
+    });
+    box.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+      cb.addEventListener('change', async ()=>{
+        const d = await sget('fatec:semana:'+wk, {});
+        d[cb.dataset.idx] = cb.checked;
+        await sset('fatec:semana:'+wk, d);
+        renderWeek();
+        renderPainel();
+      });
+    });
+  }
+
+  // ---------------- disciplinas ----------------
+  const DISCIPLINAS = [
+    {nome:'Matemática', peso:'20–22% da prova', itens:[
+      ['★★★★★','Interpretação de gráficos/tabelas, estatística (média/moda/mediana)'],
+      ['★★★★★','Porcentagem, regra de três, razão e proporção'],
+      ['★★★★★','Função do 1º e 2º grau em contexto'],
+      ['★★★★','Geometria plana e espacial (áreas, volumes, sólidos)'],
+      ['★★★★','Raciocínio lógico (proposições, sequências, PA/PG)'],
+      ['★★★★','Análise combinatória e probabilidade básica'],
+      ['★★★','Trigonometria básica em contexto'],
+      ['★★★','Matrizes (aplicação simples)'],
+      ['★★','Logaritmo/exponencial (fórmula sempre dada)'],
+      ['★★','Conjuntos'],
+    ]},
+    {nome:'Português', peso:'16–18% da prova', itens:[
+      ['★★★★★','Interpretação de texto (qualquer gênero)'],
+      ['★★★★★','Figuras de linguagem (metáfora, ironia, hipérbole)'],
+      ['★★★★','Coesão textual (pronomes, conectivos)'],
+      ['★★★★','Funções sintáticas aplicadas ao sentido'],
+      ['★★★','Gêneros textuais (charge, meme, manchete, resenha)'],
+      ['★★★','Variação linguística e norma culta'],
+      ['★★','Literatura (períodos/escolas) via texto'],
+    ]},
+    {nome:'História', peso:'10–12% da prova', itens:[
+      ['★★★★★','Ditadura militar brasileira e resistência'],
+      ['★★★★★','Colonização da América e escravidão'],
+      ['★★★★','Guerra Fria e geopolítica do séc. XX'],
+      ['★★★★','Era Vargas e industrialização'],
+      ['★★★','Movimentos sociais recentes (raça, gênero)'],
+      ['★★★','História antiga como pano de fundo cultural'],
+      ['★★','Brasil Colônia/Império detalhado'],
+    ]},
+    {nome:'Geografia', peso:'9–10% da prova', itens:[
+      ['★★★★★','Fusos horários e cartografia'],
+      ['★★★★','Geopolítica atual (conflitos, blocos econômicos)'],
+      ['★★★★','Urbanização e problemas urbanos'],
+      ['★★★★','Climas e biomas do Brasil'],
+      ['★★★','Geologia básica (intemperismo, placas)'],
+      ['★★★','Meio ambiente e sustentabilidade'],
+      ['★★','Geografia econômica detalhada'],
+    ]},
+    {nome:'Biologia', peso:'10–12% da prova', itens:[
+      ['★★★★★','Fisiologia humana (sistemas do corpo)'],
+      ['★★★★','Ecologia (cadeias alimentares, biomas, espécies invasoras)'],
+      ['★★★★','Genética básica (heredogramas, grupos sanguíneos)'],
+      ['★★★★','Biotecnologia (DNA recombinante, vacinas)'],
+      ['★★★','Microbiologia/parasitologia'],
+      ['★★★','Botânica básica'],
+      ['★★','Zoologia detalhada'],
+    ]},
+    {nome:'Física', peso:'9–10% da prova', itens:[
+      ['★★★★★','Cinemática (MRU, MRUV, lançamento de projéteis)'],
+      ['★★★★','Energia (cinética, potencial, conservação)'],
+      ['★★★★','Eletromagnetismo básico'],
+      ['★★★','Ondas e óptica'],
+      ['★★★','Termologia (gases, dilatação)'],
+      ['★★','Física moderna (radioatividade)'],
+    ]},
+    {nome:'Química', peso:'9–10% da prova', itens:[
+      ['★★★★★','Funções orgânicas e grupos funcionais'],
+      ['★★★★','Ligações químicas e propriedades'],
+      ['★★★★','Misturas e processos de separação'],
+      ['★★★','Estequiometria e balanceamento'],
+      ['★★★','Equilíbrio químico (Le Chatelier)'],
+      ['★★★','Radioatividade (meia-vida)'],
+      ['★★','Eletroquímica (pilhas/baterias)'],
+      ['★★','pH e soluções'],
+    ]},
+    {nome:'Inglês', peso:'8–9% da prova', itens:[
+      ['★★★★★','Leitura e interpretação (skimming/scanning)'],
+      ['★★★★','Falsos cognatos e vocabulário contextual'],
+      ['★★★','Tempos verbais em contexto'],
+      ['★★★','Modais (must, should, can) com sentido'],
+      ['★★','Phrasal verbs / expressões idiomáticas'],
+    ]},
+  ];
+
+  function renderDisciplinas(){
+    const box = document.getElementById('disc-list');
+    box.innerHTML='';
+    DISCIPLINAS.forEach(d=>{
+      const wrap = document.createElement('div');
+      wrap.className='disc';
+      wrap.innerHTML = '<div class="disc-head"><h4>'+d.nome+'</h4><span class="pill">'+d.peso+'</span></div>'+
+        '<div class="disc-body"><ul>'+d.itens.map(i=>'<li><span class="stars">'+i[0]+'</span><span>'+i[1]+'</span></li>').join('')+'</ul></div>';
+      wrap.querySelector('.disc-head').addEventListener('click', ()=> wrap.classList.toggle('open'));
+      box.appendChild(wrap);
+    });
+  }
+
+  // ---------------- flashcards ----------------
+  let fcFilter = '';
+  let studyQueue = [];
+  let studyIdx = 0;
+  let studyStats = {acertos:0, erros:0};
+
+  async function renderFlashcards(){
+    const cards = await sget('fatec:flashcards', []);
+    const filtered = fcFilter? cards.filter(c=>c.disc===fcFilter) : cards;
+    document.getElementById('fc-count').textContent = filtered.length+' cartão'+(filtered.length===1?'':'s');
+    const grid = document.getElementById('fc-grid');
+    grid.innerHTML='';
+    document.getElementById('fc-empty').style.display = filtered.length? 'none':'block';
+
+    filtered.forEach((c)=>{
+      const realIdx = cards.indexOf(c);
+      const card = document.createElement('div');
+      card.className='fc-card';
+      card.innerHTML =
+        '<div class="fc-card-inner">'+
+          '<div class="fc-face fc-front"><div class="fc-tagrow"><span class="fc-disc-tag">'+c.disc+'</span><button class="fc-del" data-i="'+realIdx+'">✕</button></div><div class="fc-body">'+escapeHtml(c.frente)+'</div><div class="fc-hint">clique para virar</div></div>'+
+          '<div class="fc-face fc-back"><div class="fc-tagrow"><span class="fc-disc-tag">resposta</span></div><div class="fc-body">'+escapeHtml(c.verso)+'</div><div class="fc-hint">clique para voltar</div></div>'+
+        '</div>';
+      card.addEventListener('click', (e)=>{
+        if(e.target.closest('.fc-del')) return;
+        card.classList.toggle('flipped');
+      });
+      card.querySelector('.fc-del').addEventListener('click', async (e)=>{
+        e.stopPropagation();
+        const arr = await sget('fatec:flashcards', []);
+        arr.splice(parseInt(e.target.dataset.i),1);
+        await sset('fatec:flashcards', arr);
+        renderFlashcards();
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function escapeHtml(s){
+    const d = document.createElement('div'); d.textContent = s||''; return d.innerHTML;
+  }
+
+  document.getElementById('fc-filter').addEventListener('change', (e)=>{
+    fcFilter = e.target.value; renderFlashcards();
+  });
+
+  document.getElementById('fc-add').addEventListener('click', async ()=>{
+    const disc = document.getElementById('fc-disc').value;
+    const frente = document.getElementById('fc-frente').value.trim();
+    const verso = document.getElementById('fc-verso').value.trim();
+    if(!frente || !verso){ alert('Preencha a frente e o verso do cartão.'); return; }
+    const arr = await sget('fatec:flashcards', []);
+    arr.push({disc, frente, verso});
+    await sset('fatec:flashcards', arr);
+    document.getElementById('fc-frente').value='';
+    document.getElementById('fc-verso').value='';
+    renderFlashcards();
+  });
+
+  // ---- modo estudo ----
+  document.getElementById('fc-study').addEventListener('click', async ()=>{
+    const cards = await sget('fatec:flashcards', []);
+    const pool = fcFilter? cards.filter(c=>c.disc===fcFilter) : cards.slice();
+    if(!pool.length){ alert('Adicione flashcards antes de iniciar o modo estudo.'); return; }
+    studyQueue = pool.slice().sort(()=>Math.random()-0.5);
+    studyIdx = 0;
+    studyStats = {acertos:0, erros:0};
+    document.getElementById('study-overlay').classList.remove('hidden');
+    renderStudyCard();
+  });
+
+  function renderStudyCard(){
+    const box = document.getElementById('study-content');
+    if(studyIdx >= studyQueue.length){
+      document.getElementById('study-progress').textContent = 'Concluído';
+      box.innerHTML = '<div class="study-done">Sessão concluída 🎉<br><span style="font-family:var(--body); font-weight:400; font-size:14px; color:var(--text-dim);">'+
+        studyStats.acertos+' acertos · '+studyStats.erros+' para revisar</span></div>'+
+        '<div class="study-controls" style="margin-top:18px;"><button class="btn" id="study-again">Estudar de novo</button></div>';
+      const again = document.getElementById('study-again');
+      if(again) again.addEventListener('click', ()=>{
+        studyQueue = studyQueue.slice().sort(()=>Math.random()-0.5);
+        studyIdx = 0; studyStats = {acertos:0, erros:0};
+        renderStudyCard();
+      });
+      return;
+    }
+    const c = studyQueue[studyIdx];
+    document.getElementById('study-progress').textContent = (studyIdx+1)+' / '+studyQueue.length+' · '+c.disc;
+    box.innerHTML =
+      '<div class="study-card" id="study-card">'+
+        '<div class="study-card-inner">'+
+          '<div class="study-face front">'+escapeHtml(c.frente)+'<span class="study-hint">clique para ver a resposta</span></div>'+
+          '<div class="study-face back">'+escapeHtml(c.verso)+'<span class="study-hint">clique para voltar</span></div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="study-controls" style="margin-top:16px;">'+
+        '<button class="btn wrong" id="study-wrong">✕ Não sabia</button>'+
+        '<button class="btn right" id="study-right">✓ Sabia</button>'+
+      '</div>';
+    const cardEl = document.getElementById('study-card');
+    cardEl.addEventListener('click', ()=> cardEl.classList.toggle('flipped'));
+    document.getElementById('study-wrong').addEventListener('click', ()=>{ studyStats.erros++; studyIdx++; renderStudyCard(); });
+    document.getElementById('study-right').addEventListener('click', ()=>{ studyStats.acertos++; studyIdx++; renderStudyCard(); });
+  }
+
+  document.getElementById('study-close').addEventListener('click', ()=>{
+    document.getElementById('study-overlay').classList.add('hidden');
+  });
+
+  // ---------------- simulados ----------------
+  async function renderSimulados(){
+    const sims = await sget('fatec:simulados', []);
+    const tbody = document.querySelector('#sim-table tbody');
+    tbody.innerHTML='';
+    document.getElementById('sim-empty').style.display = sims.length? 'none':'block';
+    document.getElementById('sim-table').style.display = sims.length? 'table':'none';
+    sims.slice().sort((a,b)=>a.data.localeCompare(b.data)).forEach((s,idx)=>{
+      const tr = document.createElement('tr');
+      const pct = Math.round((s.acertos/60)*100);
+      tr.innerHTML = '<td>'+new Date(s.data+'T00:00:00').toLocaleDateString('pt-BR')+'</td>'+
+        '<td>'+s.acertos+'/60</td><td>'+pct+'%</td><td>'+(s.tempo||'—')+' min</td><td>'+(s.obs||'—')+'</td>'+
+        '<td><button class="btn danger small" data-i="'+idx+'">remover</button></td>';
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('button').forEach(b=>{
+      b.addEventListener('click', async ()=>{
+        const arr = await sget('fatec:simulados', []);
+        const sorted = arr.slice().sort((a,b)=>a.data.localeCompare(b.data));
+        sorted.splice(parseInt(b.dataset.i),1);
+        await sset('fatec:simulados', sorted);
+        renderSimulados(); renderPainel();
+      });
+    });
+    drawChart(sims);
+  }
+
+  function drawChart(sims){
+    const svg = document.getElementById('sim-chart');
+    svg.innerHTML='';
+    const W=700,H=220,pad=30;
+    const sorted = sims.slice().sort((a,b)=>a.data.localeCompare(b.data));
+    // gridline + target
+    const targetY = H-pad-((51/60)*(H-2*pad));
+    const line1 = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line1.setAttribute('x1',pad); line1.setAttribute('x2',W-10);
+    line1.setAttribute('y1',targetY); line1.setAttribute('y2',targetY);
+    line1.setAttribute('stroke','#4ADE80'); line1.setAttribute('stroke-dasharray','4 4'); line1.setAttribute('stroke-width','1');
+    svg.appendChild(line1);
+    const lbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+    lbl.setAttribute('x',W-10); lbl.setAttribute('y',targetY-6); lbl.setAttribute('fill','#4ADE80');
+    lbl.setAttribute('font-size','10'); lbl.setAttribute('text-anchor','end'); lbl.setAttribute('font-family','IBM Plex Mono, monospace');
+    lbl.textContent='meta 51/60 (85%)';
+    svg.appendChild(lbl);
+
+    if(!sorted.length){
+      const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x',W/2); t.setAttribute('y',H/2); t.setAttribute('fill','#5A6486');
+      t.setAttribute('text-anchor','middle'); t.setAttribute('font-size','13');
+      t.textContent='Sem dados ainda — adicione um simulado para ver o gráfico.';
+      svg.appendChild(t);
+      return;
+    }
+    const bw = Math.min(50,(W-2*pad)/sorted.length - 10);
+    const step = (W-2*pad)/sorted.length;
+    sorted.forEach((s,i)=>{
+      const x = pad + i*step + (step-bw)/2;
+      const h = (s.acertos/60)*(H-2*pad);
+      const y = H-pad-h;
+      const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+      rect.setAttribute('x',x); rect.setAttribute('y',y); rect.setAttribute('width',bw); rect.setAttribute('height',h);
+      rect.setAttribute('rx',4); rect.setAttribute('fill', s.acertos>=51? '#4ADE80':'#FFB238');
+      svg.appendChild(rect);
+      const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+      txt.setAttribute('x',x+bw/2); txt.setAttribute('y',y-6); txt.setAttribute('fill','#E9EDF7');
+      txt.setAttribute('font-size','11'); txt.setAttribute('text-anchor','middle'); txt.setAttribute('font-family','IBM Plex Mono, monospace');
+      txt.textContent = s.acertos;
+      svg.appendChild(txt);
+      const dt = document.createElementNS('http://www.w3.org/2000/svg','text');
+      dt.setAttribute('x',x+bw/2); dt.setAttribute('y',H-10); dt.setAttribute('fill','#5A6486');
+      dt.setAttribute('font-size','9'); dt.setAttribute('text-anchor','middle');
+      dt.textContent = new Date(s.data+'T00:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+      svg.appendChild(dt);
+    });
+  }
+
+  document.getElementById('sim-add').addEventListener('click', async ()=>{
+    const data = document.getElementById('sim-data').value;
+    const acertos = parseInt(document.getElementById('sim-acertos').value);
+    const tempo = parseInt(document.getElementById('sim-tempo').value)||null;
+    const obs = document.getElementById('sim-obs').value.trim();
+    if(!data || isNaN(acertos)){ alert('Preencha ao menos a data e os acertos.'); return; }
+    const arr = await sget('fatec:simulados', []);
+    arr.push({data,acertos,tempo,obs});
+    await sset('fatec:simulados', arr);
+    document.getElementById('sim-data').value='';
+    document.getElementById('sim-acertos').value='';
+    document.getElementById('sim-tempo').value='';
+    document.getElementById('sim-obs').value='';
+    renderSimulados(); renderPainel();
+  });
+
+  // ---------------- redacao ----------------
+  async function renderRedacoes(){
+    const reds = await sget('fatec:redacoes', []);
+    const box = document.getElementById('red-list');
+    box.innerHTML='';
+    document.getElementById('red-empty').style.display = reds.length? 'none':'block';
+    reds.slice().sort((a,b)=>b.data.localeCompare(a.data)).forEach((r)=>{
+      const div = document.createElement('div');
+      div.className='redacao-card';
+      div.innerHTML = '<div class="rc-top"><b>'+(r.tema||'Sem tema')+'</b><span class="rc-date">'+new Date(r.data+'T00:00:00').toLocaleDateString('pt-BR')+'</span></div>'+
+        '<div class="rc-stars">'+'★'.repeat(r.nota)+'☆'.repeat(5-r.nota)+'</div>'+
+        '<p>'+(r.obs||'Sem observações.')+'</p>';
+      box.appendChild(div);
+    });
+  }
+  document.getElementById('red-add').addEventListener('click', async ()=>{
+    const data = document.getElementById('red-data').value;
+    const nota = parseInt(document.getElementById('red-nota').value);
+    const tema = document.getElementById('red-tema').value.trim();
+    const obs = document.getElementById('red-obs').value.trim();
+    if(!data){ alert('Preencha a data.'); return; }
+    const arr = await sget('fatec:redacoes', []);
+    arr.push({data,nota,tema,obs});
+    await sset('fatec:redacoes', arr);
+    document.getElementById('red-data').value='';
+    document.getElementById('red-tema').value='';
+    document.getElementById('red-obs').value='';
+    renderRedacoes(); renderPainel();
+  });
+
+  // ---------------- banco de erros ----------------
+  async function renderErros(){
+    const errs = await sget('fatec:erros', []);
+    const tbody = document.querySelector('#err-table tbody');
+    tbody.innerHTML='';
+    document.getElementById('err-empty').style.display = errs.length? 'none':'block';
+    document.getElementById('err-table').style.display = errs.length? 'table':'none';
+    errs.forEach((e,idx)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td>'+e.disc+'</td><td>'+e.assunto+'</td><td>'+e.motivo+'</td>'+
+        '<td><button class="btn danger small" data-i="'+idx+'">remover</button></td>';
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('button').forEach(b=>{
+      b.addEventListener('click', async ()=>{
+        const arr = await sget('fatec:erros', []);
+        arr.splice(parseInt(b.dataset.i),1);
+        await sset('fatec:erros', arr);
+        renderErros();
+      });
+    });
+  }
+  document.getElementById('err-add').addEventListener('click', async ()=>{
+    const disc = document.getElementById('err-disc').value;
+    const assunto = document.getElementById('err-assunto').value.trim();
+    const motivo = document.getElementById('err-motivo').value.trim();
+    if(!assunto){ alert('Descreva o assunto.'); return; }
+    const arr = await sget('fatec:erros', []);
+    arr.push({disc,assunto,motivo});
+    await sset('fatec:erros', arr);
+    document.getElementById('err-assunto').value='';
+    document.getElementById('err-motivo').value='';
+    renderErros();
+  });
+
+  // ---------------- init ----------------
+  async function init(){
+    await initCountdown();
+    renderMatchbar();
+    await renderPainel();
+    await renderCalendar();
+    await renderWeek();
+    renderDisciplinas();
+    await renderSimulados();
+    await renderRedacoes();
+    await renderErros();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
